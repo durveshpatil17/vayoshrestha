@@ -25,6 +25,7 @@ import {
   Radio,
   FileText,
   Building2,
+  MapPin,
 } from 'lucide-react';
 
 export const Sidebar: React.FC = () => {
@@ -83,6 +84,46 @@ export const Sidebar: React.FC = () => {
             <div className="flex items-center gap-2.5 min-w-0 truncate">
               <Inbox className="w-4 h-4 stroke-[1.5] shrink-0" />
               {!isRail && <span>My work</span>}
+            </div>
+            {!isRail && (
+              <ChevronRight className="w-3.5 h-3.5 text-text-secondary opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:text-accent transition-all shrink-0" />
+            )}
+          </NavLink>
+          <NavLink
+            to="/simulator"
+            data-nav-pinned="true"
+            className={({ isActive }) =>
+              `group flex items-center justify-between gap-2 px-3 py-2 rounded-control text-xs transition-colors ${
+                isActive
+                  ? 'bg-surface-selected text-accent font-semibold'
+                  : 'text-text-secondary hover:text-text hover:bg-surface-hover'
+              }`
+            }
+            title="WhatsApp simulator"
+          >
+            <div className="flex items-center gap-2.5 min-w-0 truncate">
+              <MessageSquare className="w-4 h-4 stroke-[1.5] shrink-0 text-positive" />
+              {!isRail && <span>WhatsApp simulator</span>}
+            </div>
+            {!isRail && (
+              <ChevronRight className="w-3.5 h-3.5 text-text-secondary opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:text-accent transition-all shrink-0" />
+            )}
+          </NavLink>
+          <NavLink
+            to="/caregiver"
+            data-nav-pinned="true"
+            className={({ isActive }) =>
+              `group flex items-center justify-between gap-2 px-3 py-2 rounded-control text-xs transition-colors ${
+                isActive
+                  ? 'bg-surface-selected text-accent font-semibold'
+                  : 'text-text-secondary hover:text-text hover:bg-surface-hover'
+              }`
+            }
+            title="Caregiver home-visit view"
+          >
+            <div className="flex items-center gap-2.5 min-w-0 truncate">
+              <MapPin className="w-4 h-4 stroke-[1.5] shrink-0 text-accent" />
+              {!isRail && <span>Caregiver home-visit</span>}
             </div>
             {!isRail && (
               <ChevronRight className="w-3.5 h-3.5 text-text-secondary opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:text-accent transition-all shrink-0" />
@@ -249,6 +290,46 @@ export const Sidebar: React.FC = () => {
             <div className="flex items-center gap-2.5 min-w-0 truncate">
               <Inbox className="w-4 h-4 stroke-[1.5] shrink-0" />
               {!isRail && <span>My work</span>}
+            </div>
+            {!isRail && (
+              <ChevronRight className="w-3.5 h-3.5 text-text-secondary opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:text-accent transition-all shrink-0" />
+            )}
+          </NavLink>
+          <NavLink
+            to="/simulator"
+            data-nav-pinned="true"
+            className={({ isActive }) =>
+              `group flex items-center justify-between gap-2 px-3 py-1.5 rounded-control text-xs transition-colors ${
+                isActive
+                  ? 'bg-surface-selected text-accent font-semibold'
+                  : 'text-text-secondary hover:text-text hover:bg-surface-hover'
+              }`
+            }
+            title="Patient WhatsApp simulator"
+          >
+            <div className="flex items-center gap-2.5 min-w-0 truncate">
+              <MessageSquare className="w-4 h-4 stroke-[1.5] shrink-0 text-positive" />
+              {!isRail && <span>WhatsApp simulator</span>}
+            </div>
+            {!isRail && (
+              <ChevronRight className="w-3.5 h-3.5 text-text-secondary opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:text-accent transition-all shrink-0" />
+            )}
+          </NavLink>
+          <NavLink
+            to="/caregiver"
+            data-nav-pinned="true"
+            className={({ isActive }) =>
+              `group flex items-center justify-between gap-2 px-3 py-1.5 rounded-control text-xs transition-colors ${
+                isActive
+                  ? 'bg-surface-selected text-accent font-semibold'
+                  : 'text-text-secondary hover:text-text hover:bg-surface-hover'
+              }`
+            }
+            title="Caregiver home-visit view"
+          >
+            <div className="flex items-center gap-2.5 min-w-0 truncate">
+              <MapPin className="w-4 h-4 stroke-[1.5] shrink-0 text-accent" />
+              {!isRail && <span>Caregiver home-visit</span>}
             </div>
             {!isRail && (
               <ChevronRight className="w-3.5 h-3.5 text-text-secondary opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:text-accent transition-all shrink-0" />

@@ -123,6 +123,11 @@
     { "path": "/me/family", "permission": "senior:portal", "public": false },
     { "path": "/family", "permission": "family:portal", "public": false },
     { "path": "/family/:seniorId", "permission": "family:portal", "public": false },
-    { "path": "/family/links", "permission": "family:portal", "public": false }
+    { "path": "/family/links", "permission": "family:portal", "public": false },
+    { "path": "/admin/white-label", "permission": "admin:settings", "public": false },
+    { "path": "/packages", "permission": "packages:manage", "public": false },
+    { "path": "/team-dispatch", "permission": "sos:dispatch", "public": false },
+    { "path": "/ai-analytics", "permission": "ai:analytics", "public": false },
+    { "path": "/iot-safety", "permission": "iot:safety", "public": false }
   ]
 }

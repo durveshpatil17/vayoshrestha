@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
+import { useTenantStore } from '@/store/tenantStore';
 import { mockStore } from '@/mock/store';
 import { RoleCode, ROLES } from '@/permissions/matrix';
 import {
@@ -30,6 +31,7 @@ import {
 export const ShellBar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const tenantConfig = useTenantStore((s) => s.config);
   const {
     user,
     activeChapterId,
@@ -80,11 +82,13 @@ export const ShellBar: React.FC = () => {
 
   const quickCreateActions = [
     { label: 'Register senior', path: '/onboarding', roleFilter: ['RA', 'PM', 'CM', 'VF', 'CT', 'SA'] },
+    { label: 'Upload AI report', path: '/ai-analytics', roleFilter: ['RA', 'PM', 'CM', 'VF', 'CT', 'SA'] },
+    { label: 'Manage care package', path: '/packages', roleFilter: ['RA', 'PM', 'CM', 'SA', 'NM'] },
     { label: 'Trigger emergency SOS', path: '/sos', roleFilter: ['RA', 'PM', 'CM', 'VF', 'CT', 'CD', 'SP', 'SA'] },
     { label: 'Create programme', path: '/programmes/new', roleFilter: ['PM', 'CM', 'VF', 'RA', 'SA'] },
     { label: 'Issue support voucher', path: '/vouchers/issue', roleFilter: ['CM', 'PM', 'RA', 'SA'] },
     { label: 'Broadcast announcement', path: '/communication/announcements/new', roleFilter: ['CM', 'PM', 'RA', 'SA'] },
-    { label: 'Record complaint', path: '/complaints/new', roleFilter: ['RA', 'PM', 'CM', 'VF', 'CT', 'CD', 'SP', 'SA'] },
+    { label: 'White-label studio', path: '/admin/white-label', roleFilter: ['SA', 'NM'] },
   ].filter((action) => action.roleFilter.includes(role));
 
   return (
@@ -100,10 +104,10 @@ export const ShellBar: React.FC = () => {
             className="cursor-pointer flex items-baseline gap-2 shrink-0 group mr-1"
           >
             <span className="text-base font-semibold text-text group-hover:text-accent transition-colors">
-              Vayoshrestha
+              {tenantConfig.brandName}
             </span>
             <span className="text-xs text-text-secondary font-normal hidden sm:inline">
-              Vayoh Vikas
+              {tenantConfig.organizationName}
             </span>
           </div>
 

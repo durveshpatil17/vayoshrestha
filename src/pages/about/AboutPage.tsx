@@ -10,8 +10,10 @@ import {
   Cpu,
   Info,
 } from 'lucide-react';
+import { useTenantStore } from '@/store/tenantStore';
 
 export const AboutPage: React.FC = () => {
+  const { config } = useTenantStore();
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       {/* Header */}
@@ -22,13 +24,13 @@ export const AboutPage: React.FC = () => {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-semibold text-text">About Vayoshrestha</h1>
+              <h1 className="text-xl font-semibold text-text">About {config.brandName}</h1>
               <span className="px-2 py-0.5 rounded-full bg-accent-tint border border-accent/20 text-xs text-accent font-semibold">
-                v4.0.0
+                White-Label v4.1
               </span>
             </div>
             <p className="text-sm text-text-secondary mt-1 leading-relaxed">
-              Vayoshrestha is an integrated digital senior-care ecosystem engineered for <strong>Vayoh Vikas</strong>, enabling community chapters (Ekta Hubs), field associates, and partner networks to deliver preventive care, social engagement, and life-safety emergency response.
+              {config.brandName} is a white-label elder-care platform operated by <strong>{config.organizationName}</strong>, unifying {config.terms.hubPlural.toLowerCase()}, WhatsApp concierge connectivity, designation-routed emergency response, AI clinical report analytics, IoT safety sensors, and modular care packages.
             </p>
           </div>
         </div>

@@ -130,3 +130,40 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* White-label tenant accent theme classes (all color literals stay inside tokens.css) */
+html.theme-horizon {
+  --accent: #0070F2;
+  --accent-hover: #0064D9;
+  --accent-active: #0055B8;
+  --accent-tint: #EBF5FE;
+  --informative: #0070F2;
+  --informative-tint: #EBF5FE;
+}
+
+html.theme-emerald {
+  --accent: #1F5F4B;
+  --accent-hover: #184C3C;
+  --accent-active: #123B2E;
+  --accent-tint: #EAF5EC;
+  --informative: #1F5F4B;
+  --informative-tint: #EAF5EC;
+}
+
+html.theme-indigo {
+  --accent: #3B5BDB;
+  --accent-hover: #364FC7;
+  --accent-active: #2B40A8;
+  --accent-tint: #EDF2FF;
+  --informative: #3B5BDB;
+  --informative-tint: #EDF2FF;
+}
+
+html.theme-teal {
+  --accent: #0F766E;
+  --accent-hover: #0D5E58;
+  --accent-active: #0A4A45;
+  --accent-tint: #E6F7F5;
+  --informative: #0F766E;
+  --informative-tint: #E6F7F5;
+}

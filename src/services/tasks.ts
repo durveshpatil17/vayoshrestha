@@ -595,6 +595,13 @@ class TaskServiceClass {
 
     return sorted[0] || null;
   }
+
+  public addTask(task: TaskItem): TaskItem {
+    this.init();
+    this.tasks.unshift(task);
+    this.saveToStorage();
+    return task;
+  }
 }
 
 export const TaskService = new TaskServiceClass();

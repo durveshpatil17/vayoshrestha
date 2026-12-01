@@ -144,6 +144,11 @@
 | `/family` | **3** | "All Workspaces" Popover or Tab | `Workspace Popover / App Hub` |
 | `/family/:seniorId` | **3** | "All Workspaces" Popover or Tab | `Workspace Popover / App Hub` |
 | `/family/links` | **3** | "All Workspaces" Popover or Tab | `Workspace Popover / App Hub` |
+| `/admin/white-label` | **2** | Workspace Side Navigation | `Home (/)` |
+| `/packages` | **2** | Workspace Side Navigation | `Home (/)` |
+| `/team-dispatch` | **2** | Workspace Side Navigation | `Home (/)` |
+| `/ai-analytics` | **2** | Workspace Side Navigation | `Home (/)` |
+| `/iot-safety` | **2** | Workspace Side Navigation | `Home (/)` |
 
 ---
 

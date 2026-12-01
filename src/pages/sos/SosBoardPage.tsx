@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
+import { useTenantStore } from '@/store/tenantStore';
 import { mockStore } from '@/mock/store';
 import { eventQueue } from '@/mock/eventQueue';
+import { teamDispatchService } from '@/domain/routing/teamAssignment';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { StatusChip } from '@/components/ui/StatusChip';
@@ -29,6 +31,7 @@ import { SosEvent } from '@/api/contracts';
 export const SosBoardPage: React.FC = () => {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
+  const tenantConfig = useTenantStore((s) => s.config);
   const chimeEnabled = useAuthStore((s) => s.chimeEnabled);
   const setOpenSosCount = useAuthStore((s) => s.setOpenSosCount);
 
@@ -100,14 +103,14 @@ export const SosBoardPage: React.FC = () => {
   useEffect(() => {
     setOpenSosCount(openEvents.length);
     if (openEvents.length > 0) {
-      document.title = `(${openEvents.length}) SOS Board | Vayoshrestha`;
+      document.title = `(${openEvents.length}) SOS Board | ${tenantConfig.brandName}`;
     } else {
-      document.title = 'SOS Board | Vayoshrestha';
+      document.title = `SOS Board | ${tenantConfig.brandName}`;
     }
     return () => {
-      document.title = 'Vayoshrestha';
+      document.title = tenantConfig.brandName;
     };
-  }, [openEvents.length, setOpenSosCount]);
+  }, [openEvents.length, setOpenSosCount, tenantConfig.brandName]);
 
   // Apply visual filters
   const filteredEvents = scopedEvents.filter((ev) => {
@@ -195,6 +198,43 @@ export const SosBoardPage: React.FC = () => {
     mockStore.persist();
     setAssignModalEvent(null);
     setSelectedResponderId('');
+    setTick((t) => t + 1);
+  };
+
+  const handleAutoAssignByDesignation = (event: SosEvent) => {
+    const senior = data.seniorCitizens.find((s) => s.id === event.seniorId);
+    const decision = teamDispatchService.assignByDesignation({
+      triggerType: 'SOS_EMERGENCY',
+      entityId: event.id,
+      seniorId: event.seniorId,
+      seniorName: senior?.fullName || event.seniorName || 'Senior Member',
+      chapterId: event.chapterId,
+      regionId: senior?.regionId,
+      preferredLanguage: senior?.preferredLanguage,
+    });
+    event.assignedResponderId = decision.assignedUserId;
+    event.assigneeId = decision.assignedUserId;
+    event.assigneeName = `${decision.assignedName} (${decision.designationTitle})`;
+    if (event.status === 'TRIGGERED') {
+      event.acknowledgedAt = event.acknowledgedAt || new Date().toISOString();
+    }
+    event.status = 'RESPONDED';
+    const noteLine = `[Auto-Dispatch ${decision.designationTitle}]: Assigned ${decision.assignedName} (Match ${decision.matchScore}/100)`;
+    event.notes = event.notes ? `${event.notes}\n${noteLine}` : noteLine;
+
+    data.auditEvents.unshift({
+      id: `AUD-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      actorId: user?.id || 'SYSTEM',
+      actorRole: user?.role || 'CT',
+      chapterId: event.chapterId,
+      action: 'SOS_ASSIGN',
+      entityType: 'SOS',
+      entityId: event.id,
+      details: decision.reason,
+    });
+
+    mockStore.persist();
     setTick((t) => t + 1);
   };
 
@@ -632,18 +672,29 @@ export const SosBoardPage: React.FC = () => {
                 )}
 
                 {(selectedEvent.status === 'TRIGGERED' || selectedEvent.status === 'ACKNOWLEDGED') && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setAssignModalEvent(selectedEvent);
-                      setSelectedResponderId(responders[0]?.id || '');
-                    }}
-                    className="text-xs gap-1.5"
-                  >
-                    <UserCheck className="w-3.5 h-3.5 stroke-[1.5]" />
-                    Assign responder
-                  </Button>
+                  <>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => handleAutoAssignByDesignation(selectedEvent)}
+                      className="text-xs gap-1.5"
+                    >
+                      <UserCheck className="w-3.5 h-3.5 stroke-[1.5]" />
+                      Auto-assign by designation
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setAssignModalEvent(selectedEvent);
+                        setSelectedResponderId(responders[0]?.id || '');
+                      }}
+                      className="text-xs gap-1.5"
+                    >
+                      <UserCheck className="w-3.5 h-3.5 stroke-[1.5]" />
+                      Assign manually
+                    </Button>
+                  </>
                 )}
 
                 {selectedEvent.status !== 'RESOLVED' && selectedEvent.status !== 'CANCELLED_BY_SENIOR' && (

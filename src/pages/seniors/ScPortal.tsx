@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { Calendar, MessageSquare, Heart, User, HelpCircle, PhoneCall, Type } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
+import { useTenantStore } from '@/store/tenantStore';
 
 export const ScPortal: React.FC = () => {
   const [largeText, setLargeText] = useState(false);
+  const { config } = useTenantStore();
 
   return (
     <div className={`max-w-3xl mx-auto space-y-6 py-6 px-4 ${largeText ? 'text-lg' : 'text-base'}`}>
@@ -14,7 +16,7 @@ export const ScPortal: React.FC = () => {
             Namaste, Kamala Ji
           </h1>
           <p className="text-sm text-text-secondary mt-1">
-            Ekta Hub: <strong>Pune Centre</strong> • Member ID: <span className="tabular-nums">VV-PUN-0012</span>
+            {config.terms.hubSingular}: <strong>Pune Centre</strong> • Member ID: <span className="tabular-nums">{config.idPrefix}-PUN-0012</span>
           </p>
         </div>
         <Button

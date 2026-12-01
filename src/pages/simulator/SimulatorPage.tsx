@@ -1,7 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuthStore } from '@/store/authStore';
+import { useTenantStore } from '@/store/tenantStore';
 import { mockStore } from '@/mock/store';
 import { eventQueue } from '@/mock/eventQueue';
+import { teamDispatchService } from '@/domain/routing/teamAssignment';
+import { packageStore, CARE_PACKAGES, CARE_ADDONS } from '@/domain/packages/packageEngine';
+import { iotSafetyService } from '@/domain/iot/iotEngine';
 import { parseVitalsInput } from '@/domain/vitalsParser';
 import { evaluateVitalsReading } from '@/domain/thresholds';
 import { isValidIndianMobile } from '@/domain/onboarding';
@@ -52,6 +56,7 @@ interface SystemLog {
 
 export const SimulatorPage: React.FC = () => {
   const user = useAuthStore((s) => s.user);
+  const tenantConfig = useTenantStore((s) => s.config);
   const data = mockStore.getData();
 
   // Active senior for simulation
@@ -60,6 +65,7 @@ export const SimulatorPage: React.FC = () => {
   );
   const activeSenior =
     data.seniorCitizens.find((s) => s.id === selectedSeniorId) || data.seniorCitizens[0];
+  const activeSubscription = activeSenior ? packageStore.getForSenior(activeSenior.id) : null;
 
   // Simulator controls
   const [simulateDisconnect, setSimulateDisconnect] = useState(false);
@@ -157,15 +163,17 @@ export const SimulatorPage: React.FC = () => {
       {
         id: 'msg-init-1',
         sender: 'BOT',
-        text: `Namaste ${activeSenior?.fullName || 'Senior'}! Welcome to Vayoshreshtha by Vayoh Vikas.\n\nHow can we support you today?`,
+        text: `Namaste ${activeSenior?.fullName || tenantConfig.terms.memberSingular}! Welcome to ${tenantConfig.brandName} (${tenantConfig.organizationName}).\n\nActive Plan: ${
+          activeSubscription ? CARE_PACKAGES[activeSubscription.tier].name : 'Care Plan'
+        }\n\nHow can we support you today?`,
         timestamp: now,
         options: [
           '🚨 Trigger Emergency SOS',
+          '📦 My Care Plan & Visits',
+          '🛡️ Check IoT Safety',
           '💊 Medication & Readings',
           '🎟️ View Digital Vouchers',
           '📚 Daily Micro-Lesson',
-          '🧠 Mastermind Quiz',
-          '⚖️ Legal Inquiry',
           '📝 Start Onboarding',
           '🛑 Stop Messages',
         ],
@@ -192,11 +200,25 @@ export const SimulatorPage: React.FC = () => {
       timestamp: now,
     };
 
-    // Instant bot acknowledgement
+    // Designation-based team assignment
+    const sosId = `SOS-${Date.now()}`;
+    const dispatchDecision = teamDispatchService.assignByDesignation({
+      triggerType: 'SOS_EMERGENCY',
+      entityId: sosId,
+      seniorId: activeSenior?.id || 'SENIOR-01',
+      seniorName: activeSenior?.fullName || 'Senior Member',
+      chapterId: activeSenior?.chapterId || 'HUB-BLR',
+      regionId: activeSenior?.regionId,
+      preferredLanguage: activeSenior?.preferredLanguage,
+    });
+
+    // Instant bot acknowledgement with assigned team member & designation
     const ackMsg: ChatMessage = {
       id: `bot-${Date.now()}`,
       sender: 'BOT',
-      text: '🚨 EMERGENCY ALERT RECEIVED. Immediate assistance is being coordinated with your regional hub.\n\nReply CANCEL if this was triggered in error.\n\n⚠️ In a life-threatening emergency, dial 112 directly.',
+      text: `🚨 EMERGENCY ALERT RECEIVED by ${tenantConfig.brandName}.\n\nAssigned Responder: *${dispatchDecision.assignedName}*\nDesignation: *${dispatchDecision.designationTitle}*\nTarget SLA: ${
+        activeSubscription?.tier === 'PREMIUM' ? '2 mins (Priority)' : '5 mins'
+      }\n\nReply CANCEL if this was triggered in error.\n\n⚠️ In a life-threatening emergency, dial 112 directly.`,
       timestamp: now,
       options: ['CANCEL'],
       isSosAck: true,
@@ -204,7 +226,11 @@ export const SimulatorPage: React.FC = () => {
 
     setChatMessages((prev) => [...prev, userMsg, ackMsg]);
 
-    addLog('WEBHOOK_RECV', `Inbound WhatsApp webhook received for senior ${activeSenior?.id}`);
+    addLog('WEBHOOK_RECV', `Inbound WhatsApp webhook received for ${tenantConfig.terms.memberSingular} ${activeSenior?.id}`);
+    addLog(
+      'TEAM_DISPATCH',
+      `Auto-assigned ${dispatchDecision.assignedName} (${dispatchDecision.designationTitle}) · Score ${dispatchDecision.matchScore}/100`
+    );
     addLog(
       'EVENT_QUEUE',
       `Enqueued SOS alert event into BroadcastChannel. Measured latency: ${latency}ms`,
@@ -212,20 +238,23 @@ export const SimulatorPage: React.FC = () => {
     );
 
     // Save to store
-    const sosId = `SOS-${Date.now()}`;
     const newSos = {
       id: sosId,
       seniorId: activeSenior?.id || 'SENIOR-01',
-      chapterId: activeSenior?.chapterId || 'CH-BLR-01',
+      seniorName: activeSenior?.fullName,
+      chapterId: activeSenior?.chapterId || 'HUB-BLR',
       triggeredAt: triggerIso,
       status: 'TRIGGERED' as const,
       isDrill: false,
+      assignedResponderId: dispatchDecision.assignedUserId,
+      assigneeId: dispatchDecision.assignedUserId,
+      assigneeName: `${dispatchDecision.assignedName} (${dispatchDecision.designationTitle})`,
       networkStatusAtTrigger: (simulateDisconnect ? 'DISCONNECTED' : 'ONLINE') as any,
       cellularFallbackTriggered: simulateDisconnect,
       cellularFallbackDelivered: simulateDisconnect,
       latencyMs: latency,
       slaBreached: false,
-      notes: `Triggered from WhatsApp Phone Simulator. Disconnect simulated: ${simulateDisconnect}`,
+      notes: `Triggered from WhatsApp Simulator (${tenantConfig.brandName}). Auto-assigned ${dispatchDecision.assignedName} (${dispatchDecision.designationTitle}). Disconnect simulated: ${simulateDisconnect}`,
     };
     data.sosEvents.unshift(newSos);
 
@@ -250,9 +279,9 @@ export const SimulatorPage: React.FC = () => {
         priority: 1,
       };
 
-      const fallbackText = `EMERGENCY: Vayoh Vikas safety alert for ${
-        activeSenior?.fullName || 'Senior'
-      }. Mobile data disconnected. Help is being notified. Dial 112 in immediate danger.`;
+      const fallbackText = `EMERGENCY: ${tenantConfig.brandName} safety alert for ${
+        activeSenior?.fullName || tenantConfig.terms.memberSingular
+      }. Mobile data disconnected. ${dispatchDecision.assignedName} (${dispatchDecision.designationTitle}) notified. Dial 112 in immediate danger.`;
 
       const smsId = `SMS-${Date.now()}`;
       const newFallbackRecord = {
@@ -303,8 +332,8 @@ export const SimulatorPage: React.FC = () => {
       id: `rem-${Date.now()}`,
       sender: 'BOT',
       text: `Good morning ${
-        activeSenior?.fullName || 'Senior'
-      }! Time for your morning wellness prescription from Vayoh Vikas.\n\nPlease confirm your medication below and reply with your blood pressure (e.g. 130/85) or glucose (e.g. 112).`,
+        activeSenior?.fullName || tenantConfig.terms.memberSingular
+      }! Time for your morning wellness check-in from ${tenantConfig.brandName}.\n\nPlease confirm your medication below and reply with your blood pressure (e.g. 130/85) or glucose (e.g. 112).`,
       timestamp: now,
       options: ['💊 Taken', '⏳ Not yet', '⏭️ Skip', '⏰ Remind me in 30 min'],
     };
@@ -354,6 +383,40 @@ export const SimulatorPage: React.FC = () => {
       };
       setChatMessages((prev) => [...prev, cancelAck]);
       addLog('SOS_CANCEL', `Senior replied CANCEL. Tagged for human confirmation.`);
+      return;
+    }
+
+    if (text === '📦 My Care Plan & Visits') {
+      const sub = activeSenior ? packageStore.getForSenior(activeSenior.id) : null;
+      const pkgName = sub ? CARE_PACKAGES[sub.tier].name : 'Basic Care';
+      const addonNames = sub?.activeAddons.map((a) => CARE_ADDONS[a]?.shortName).filter(Boolean).join(', ') || 'None';
+      const ack: ChatMessage = {
+        id: `bot-${Date.now()}`,
+        sender: 'BOT',
+        text: `📦 *${tenantConfig.brandName} Care Plan*\n\nTier: *${pkgName}* (₹${sub?.monthlyTotalInr || 1499}/mo)\nActive Add-ons: *${addonNames}*\nMonthly Visits: *${sub?.visitsPerMonth || 0} / month*${
+          sub?.nextScheduledVisit ? `\nNext Visit: *${sub.nextScheduledVisit}*` : ''
+        }\n\nYour ${tenantConfig.terms.caretakerSingular} is available 24x7 at ${tenantConfig.supportPhone}.`,
+        timestamp: now,
+        options: ['🚨 Trigger Emergency SOS', '🛡️ Check IoT Safety', '💊 Medication & Readings'],
+      };
+      setChatMessages((prev) => [...prev, ack]);
+      addLog('CARE_PLAN_QUERY', `Sent care package & visit schedule summary via WhatsApp`);
+      return;
+    }
+
+    if (text === '🛡️ Check IoT Safety') {
+      const dev = iotSafetyService.listDevices().find((d) => d.seniorId === activeSenior?.id);
+      const ack: ChatMessage = {
+        id: `bot-${Date.now()}`,
+        sender: 'BOT',
+        text: dev
+          ? `🛡️ *IoT Safety Status*\n\nDevice: *${dev.deviceLabel}* (${dev.serialNumber})\nStatus: *${dev.status}*\nBattery: *${dev.batteryPct}%* · Signal: *${dev.signalStrength}*\nLast Reading: ${dev.lastTelemetrySummary}`
+          : `🛡️ *IoT Safety Status*\n\nNo wearable pendant or smart sensor paired yet for ${activeSenior?.fullName}. Ask your ${tenantConfig.terms.caretakerSingular} to enable the IoT Safety Guard add-on.`,
+        timestamp: now,
+        options: ['🚨 Trigger Emergency SOS', '📦 My Care Plan & Visits'],
+      };
+      setChatMessages((prev) => [...prev, ack]);
+      addLog('IOT_STATUS_CHECK', `Checked IoT wearable safety status via WhatsApp`);
       return;
     }
 
@@ -734,12 +797,12 @@ export const SimulatorPage: React.FC = () => {
             <div className="bg-[#075E54] text-white p-3 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-semibold text-xs text-white">
-                  VV
+                  {tenantConfig.shortCode.slice(0, 2)}
                 </div>
                 <div>
-                  <div className="font-semibold text-xs leading-none">Vayoh Vikas Support</div>
+                  <div className="font-semibold text-xs leading-none">{tenantConfig.whatsappHandle}</div>
                   <div className="text-[10px] text-white/80 mt-0.5 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online · {activeSubscription ? CARE_PACKAGES[activeSubscription.tier].name : 'Care Plan'}
                   </div>
                 </div>
               </div>

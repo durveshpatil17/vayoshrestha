@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
+import { useTenantStore } from '@/store/tenantStore';
 import { mockStore } from '@/mock/store';
+import { packageStore, CARE_PACKAGES, CARE_ADDONS } from '@/domain/packages/packageEngine';
+import { aiReportStore } from '@/domain/ai/reportAnalyzer';
+import { iotSafetyService } from '@/domain/iot/iotEngine';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { StatusChip } from '@/components/ui/StatusChip';
@@ -28,9 +32,15 @@ export const SeniorDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
+  const tenantConfig = useTenantStore((s) => s.config);
   const data = mockStore.getData();
 
   const senior = data.seniorCitizens.find((s) => s.id === id);
+  const subscription = senior ? packageStore.getForSenior(senior.id) : null;
+  const seniorAiReports = senior ? aiReportStore.listReports(senior.id) : [];
+  const seniorIotDevices = senior
+    ? iotSafetyService.listDevices().filter((d) => d.seniorId === senior.id)
+    : [];
 
   const [activeTab, setActiveTab] = useState<
     'overview' | 'contacts' | 'consent' | 'abha' | 'sos' | 'health' | 'comms' | 'audit'
@@ -264,6 +274,72 @@ export const SeniorDetailPage: React.FC = () => {
               <span className="text-text font-semibold">{seniorSchedules.length > 0 ? 'Enabled (08:00 AM IST)' : 'None configured'}</span>
             </div>
           </div>
+
+          {/* Care Package, AI Analytics & IoT Safety Summary */}
+          {subscription && (
+            <div className="md:col-span-2 bg-surface border border-border rounded-container p-5 space-y-4 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2">
+                <h3 className="font-semibold text-text text-sm">
+                  {tenantConfig.brandName} Care package, AI analytics &amp; IoT safety
+                </h3>
+                <div className="flex items-center gap-3">
+                  <Link to="/packages" className="text-accent font-semibold hover:underline">
+                    Manage package
+                  </Link>
+                  <Link to="/ai-analytics" className="text-accent font-semibold hover:underline">
+                    AI reports ({seniorAiReports.length})
+                  </Link>
+                  <Link to="/iot-safety" className="text-accent font-semibold hover:underline">
+                    IoT devices ({seniorIotDevices.length})
+                  </Link>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-3 rounded-control bg-surface-subtle border border-border space-y-1">
+                  <div className="text-text-secondary">Active plan tier</div>
+                  <div className="text-sm font-semibold text-text">
+                    {CARE_PACKAGES[subscription.tier].name} (₹{subscription.monthlyTotalInr.toLocaleString('en-IN')}/mo)
+                  </div>
+                  <div className="text-text-secondary">
+                    Add-ons:{' '}
+                    <span className="text-text font-semibold">
+                      {subscription.activeAddons.length > 0
+                        ? subscription.activeAddons.map((a) => CARE_ADDONS[a]?.shortName).join(', ')
+                        : 'None'}
+                    </span>
+                  </div>
+                </div>
+                <div className="p-3 rounded-control bg-surface-subtle border border-border space-y-1">
+                  <div className="text-text-secondary">Latest AI clinical report</div>
+                  {seniorAiReports[0] ? (
+                    <>
+                      <div className="text-sm font-semibold text-text">
+                        Risk: {seniorAiReports[0].riskLevel} ({seniorAiReports[0].confidenceScore}% conf.)
+                      </div>
+                      <div className="text-text-secondary truncate">{seniorAiReports[0].fileName}</div>
+                    </>
+                  ) : (
+                    <div className="text-text-secondary">No caretaker reports uploaded yet.</div>
+                  )}
+                </div>
+                <div className="p-3 rounded-control bg-surface-subtle border border-border space-y-1">
+                  <div className="text-text-secondary">IoT wearable &amp; home safety</div>
+                  {seniorIotDevices[0] ? (
+                    <>
+                      <div className="text-sm font-semibold text-text">
+                        {seniorIotDevices[0].deviceLabel} ({seniorIotDevices[0].status})
+                      </div>
+                      <div className="text-text-secondary">
+                        Battery {seniorIotDevices[0].batteryPct}% · {seniorIotDevices[0].lastTelemetrySummary}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="text-text-secondary">No IoT sensor paired to this profile.</div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

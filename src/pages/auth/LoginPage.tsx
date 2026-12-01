@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
+import { useTenantStore } from '@/store/tenantStore';
 import { RoleCode, ROLES } from '@/permissions/matrix';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -10,6 +11,7 @@ export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { loginWithPassword, loginWithOtp, switchPersona } = useAuthStore();
+  const tenantConfig = useTenantStore((s) => s.config);
 
   const [authMode, setAuthMode] = useState<'staff' | 'senior'>('staff');
   const [email, setEmail] = useState('');
@@ -72,7 +74,7 @@ export const LoginPage: React.FC = () => {
       <div className="h-7 bg-surface-subtle border-b border-border text-text-secondary text-xs font-semibold flex items-center justify-between px-6">
         <span className="flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-          Vayoshreshtha Prototype · Synthetic Data Only · Vayoh Vikas NGO
+          {tenantConfig.brandName} · {tenantConfig.terms.environmentNotice}
         </span>
         <Link to="/privacy" className="text-accent hover:underline">
           Privacy & DPDP Notice
@@ -85,13 +87,13 @@ export const LoginPage: React.FC = () => {
           {/* Brand Header */}
           <div className="text-center mb-8">
             <div className="w-12 h-12 rounded bg-accent text-white font-semibold text-2xl flex items-center justify-center mx-auto mb-3">
-              V
+              {tenantConfig.brandName.charAt(0).toUpperCase()}
             </div>
             <h1 className="text-2xl font-semibold text-text-primary">
-              Vayoshreshtha Ecosystem
+              {tenantConfig.brandName}
             </h1>
             <p className="text-xs text-text-muted mt-1">
-              Digital Community Senior-Care Platform · Vayoh Vikas
+              {tenantConfig.tagline} · {tenantConfig.organizationName}
             </p>
           </div>
 
@@ -294,7 +296,7 @@ export const LoginPage: React.FC = () => {
 
       {/* Footer */}
       <footer className="py-4 text-center border-t border-border-hairline text-xs text-text-muted">
-        Vayoshreshtha Digital Senior-Care Platform · Vayoh Vikas NGO · Indian Eldercare Pilot
+        {tenantConfig.brandName} · {tenantConfig.organizationName} · White-Label Elder Care Platform
       </footer>
     </div>
   );

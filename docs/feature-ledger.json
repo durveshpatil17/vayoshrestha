@@ -2525,6 +2525,89 @@
       ],
       "status": "Built",
       "notes": "Go-live milestone authorization task for NM with audit trail."
+    },
+    {
+      "id": "WL-01",
+      "name": "Multi-tenant White-Label Configuration Studio",
+      "fr": "WL",
+      "routes": [
+        "/admin/white-label"
+      ],
+      "roles": [
+        "SA",
+        "NM"
+      ],
+      "status": "Built",
+      "notes": "Configurable brand name, organization, theme tokens, terminology, and WhatsApp identity."
+    },
+    {
+      "id": "WL-02",
+      "name": "Care Packages (Basic, Premium) & Toggleable Add-ons",
+      "fr": "WL",
+      "routes": [
+        "/packages"
+      ],
+      "roles": [
+        "SA",
+        "NM",
+        "PM",
+        "RA",
+        "CM"
+      ],
+      "status": "Built",
+      "notes": "Basic and Premium tiers with modular IoT safety, AI analytics, monthly visits, and legal add-ons."
+    },
+    {
+      "id": "WL-03",
+      "name": "Designation-Based Team Assignment & Dispatch",
+      "fr": "WL",
+      "routes": [
+        "/team-dispatch",
+        "/sos"
+      ],
+      "roles": [
+        "CT",
+        "CM",
+        "RA",
+        "NM"
+      ],
+      "status": "Built",
+      "notes": "Automatic responder assignment by staff designation, shift availability, and hub proximity."
+    },
+    {
+      "id": "WL-04",
+      "name": "AI Clinical Report Analytics & Auto-Escalation",
+      "fr": "WL",
+      "routes": [
+        "/ai-analytics"
+      ],
+      "roles": [
+        "CM",
+        "CT",
+        "VF",
+        "PM",
+        "RA",
+        "NM"
+      ],
+      "status": "Built",
+      "notes": "Caretaker report upload, biomarker extraction, risk insights, and auto-escalation to designated specialists."
+    },
+    {
+      "id": "WL-05",
+      "name": "IoT Safety & Fall Monitoring Hub",
+      "fr": "WL",
+      "routes": [
+        "/iot-safety"
+      ],
+      "roles": [
+        "CT",
+        "CM",
+        "RA",
+        "NM",
+        "SA"
+      ],
+      "status": "Built",
+      "notes": "Wearable fall pendant and smart sensor fleet telemetry with automated SOS and team dispatch."
     }
   ]
 }

@@ -137,7 +137,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     name: 'Field Registration Blitz',
     tagline: 'Offline terminal assisted registration, double consent & duplicate resolution',
     description: 'Field associate registers walk-in elders in rural Dharwad; WebCrypto offline storage buffers payloads; supervisor sync detects phonetic duplicate enrollment.',
-    recommendedRole: 'FA',
+    recommendedRole: 'SF',
     startingRoute: '/field',
     talkingPoints: [
       'Edge resilience: Full offline operation with WebCrypto AES-GCM encryption in localStorage/IndexedDB.',
@@ -148,7 +148,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
       {
         title: 'Field Worker Mobile Terminal',
         description: 'Review offline queue and capture assisted member enrollment with coarse geo-stamps.',
-        targetRole: 'FA',
+        targetRole: 'SF',
         targetRoute: '/field',
         actionLabel: 'Open Field Terminal',
       },

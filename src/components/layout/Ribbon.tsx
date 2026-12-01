@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Info, X, Sparkles } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
+import { useTenantStore } from '@/store/tenantStore';
 
 export const Ribbon: React.FC = () => {
   const user = useAuthStore((s) => s.user);
   const toggleDemoDirector = useAuthStore((s) => s.toggleDemoDirector);
+  const tenantConfig = useTenantStore((s) => s.config);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export const Ribbon: React.FC = () => {
       <div className="flex items-center gap-2">
         <Info className="w-4 h-4 text-accent stroke-[1.5] shrink-0" />
         <span className="font-normal text-text">
-          Prototype · synthetic data only · Vayoh Vikas NGO pilot
+          {tenantConfig.terms.environmentNotice}
         </span>
       </div>
       <div className="flex items-center gap-4">

@@ -27,6 +27,11 @@ import { InboxPage } from '@/pages/inbox/InboxPage';
 import { AppFinderPage } from '@/pages/apps/AppFinderPage';
 import { AboutPage } from '@/pages/about/AboutPage';
 import { CANONICAL_REDIRECTS } from '@/routes/redirects';
+import { WhiteLabelStudioPage } from '@/pages/admin/WhiteLabelStudioPage';
+import { PackagesPlansPage } from '@/pages/packages/PackagesPlansPage';
+import { TeamDispatchPage } from '@/pages/team/TeamDispatchPage';
+import { AiAnalyticsPage } from '@/pages/ai/AiAnalyticsPage';
+import { IotSafetyPage } from '@/pages/iot/IotSafetyPage';
 
 // Tabbed Hub Pages (Loop R3)
 import { SosCasesHubPage } from '@/pages/sos/SosCasesHubPage';
@@ -761,6 +766,18 @@ export const router = createBrowserRouter([
       { path: 'inbox', element: <InboxPage /> },
       { path: 'apps', element: <AppFinderPage /> },
       { path: 'about', element: <AboutPage /> },
+      {
+        path: 'admin/white-label',
+        element: (
+          <ProtectedRoute capability="SYSTEM_SETTINGS">
+            <WhiteLabelStudioPage />
+          </ProtectedRoute>
+        ),
+      },
+      { path: 'packages', element: <PackagesPlansPage /> },
+      { path: 'team-dispatch', element: <TeamDispatchPage /> },
+      { path: 'ai-analytics', element: <AiAnalyticsPage /> },
+      { path: 'iot-safety', element: <IotSafetyPage /> },
 
       // Destination endpoints for tabbed hubs (Pass v4)
       { path: 'sos/cases', element: <SosCasesHubPage /> },

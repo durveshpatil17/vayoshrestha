@@ -11,6 +11,8 @@ import { PmDashboard } from './PmDashboard';
 import { SpDashboard } from './SpDashboard';
 import { ScPortal } from '../seniors/ScPortal';
 import { FmPortal } from '../family/FmPortal';
+import { CareCircleHubPage } from '../careCircle/CareCircleHubPage';
+import { BackendOpsHubPage } from '../backendOps/BackendOpsHubPage';
 
 export const DashboardRouter: React.FC = () => {
   const user = useAuthStore((s) => s.user);
@@ -41,6 +43,18 @@ export const DashboardRouter: React.FC = () => {
       return <FmPortal />;
     case 'SF':
       return <Navigate to="/field" replace />;
+    case 'CRD':
+    case 'CG':
+    case 'DOC':
+      return <CareCircleHubPage />;
+    case 'TC':
+    case 'BIL':
+    case 'QE':
+    case 'MIS':
+    case 'ACC':
+      return <BackendOpsHubPage />;
+    case 'CLM':
+      return <RanmDashboard />;
     default:
       return <RanmDashboard />;
   }

@@ -6,7 +6,7 @@
 
 export type TenantThemeId = 'theme-horizon' | 'theme-emerald' | 'theme-indigo' | 'theme-teal';
 
-export type TenantPresetId = 'aegis-care' | 'silvernest' | 'carepulse' | 'vayoh-vikas';
+export type TenantPresetId = 'aegis-care' | 'silver-care-circle' | 'silvernest' | 'carepulse' | 'vayoh-vikas';
 
 export interface TenantTerms {
   hubSingular: string;
@@ -76,6 +76,30 @@ export const TENANT_PRESETS: Record<TenantPresetId, TenantConfig> = {
       caretakerSingular: 'Care Coordinator',
       partnerSingular: 'Care Partner',
       environmentNotice: 'White-Label Elder Care Platform · Interactive Demo Sandbox',
+    },
+    enabledAddonsDefault: ['ADDON_AI_ANALYTICS', 'ADDON_IOT_SAFETY', 'ADDON_MONTHLY_VISITS'],
+  },
+  'silver-care-circle': {
+    id: 'tenant-silver-care-circle',
+    presetId: 'silver-care-circle',
+    brandName: 'Silver Care Circle',
+    organizationName: 'Silver Care Circle Services (Vellore Pilot)',
+    tagline: 'On-Demand Elder Care, WhatsApp Concierge, Caregiver Continuity & Clinical Escalation',
+    shortCode: 'SCC',
+    idPrefix: 'SCC',
+    supportPhone: '+91 800 555 0175',
+    supportEmail: 'support@silvercarecircle.example',
+    websiteDomain: 'silvercarecircle.example',
+    themeId: 'theme-horizon',
+    whatsappHandle: 'Silver Care Circle Support',
+    terms: {
+      hubSingular: 'Care Cluster',
+      hubPlural: 'Care Clusters',
+      memberSingular: 'Care Recipient',
+      memberPlural: 'Care Recipients',
+      caretakerSingular: 'Care Coordinator',
+      partnerSingular: 'External Partner',
+      environmentNotice: 'Silver Care Circle · Vellore Pilot & White-Label Operations Sandbox',
     },
     enabledAddonsDefault: ['ADDON_AI_ANALYTICS', 'ADDON_IOT_SAFETY', 'ADDON_MONTHLY_VISITS'],
   },

@@ -149,6 +149,8 @@
 | `/team-dispatch` | **2** | Workspace Side Navigation | `Home (/)` |
 | `/ai-analytics` | **2** | Workspace Side Navigation | `Home (/)` |
 | `/iot-safety` | **2** | Workspace Side Navigation | `Home (/)` |
+| `/care-circle` | **2** | Workspace Side Navigation | `Home (/)` |
+| `/backend-ops` | **2** | Workspace Side Navigation | `Home (/)` |
 
 ---
 

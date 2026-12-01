@@ -32,6 +32,8 @@ import { PackagesPlansPage } from '@/pages/packages/PackagesPlansPage';
 import { TeamDispatchPage } from '@/pages/team/TeamDispatchPage';
 import { AiAnalyticsPage } from '@/pages/ai/AiAnalyticsPage';
 import { IotSafetyPage } from '@/pages/iot/IotSafetyPage';
+import { CareCircleHubPage } from '@/pages/careCircle/CareCircleHubPage';
+import { BackendOpsHubPage } from '@/pages/backendOps/BackendOpsHubPage';
 
 // Tabbed Hub Pages (Loop R3)
 import { SosCasesHubPage } from '@/pages/sos/SosCasesHubPage';
@@ -778,6 +780,22 @@ export const router = createBrowserRouter([
       { path: 'team-dispatch', element: <TeamDispatchPage /> },
       { path: 'ai-analytics', element: <AiAnalyticsPage /> },
       { path: 'iot-safety', element: <IotSafetyPage /> },
+      {
+        path: 'care-circle',
+        element: (
+          <ProtectedRoute capability="ON_DEMAND_BOOKINGS">
+            <CareCircleHubPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'backend-ops',
+        element: (
+          <ProtectedRoute capability="DASHBOARDS">
+            <BackendOpsHubPage />
+          </ProtectedRoute>
+        ),
+      },
 
       // Destination endpoints for tabbed hubs (Pass v4)
       { path: 'sos/cases', element: <SosCasesHubPage /> },

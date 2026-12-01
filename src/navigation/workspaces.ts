@@ -170,6 +170,14 @@ export const WORKSPACES: Record<WorkspaceId, WorkspaceDefinition> = {
         description: 'Caretaker report uploads, AI biomarker extraction & auto-escalation',
       },
       {
+        id: 'care-circle',
+        name: 'Care Circle ops',
+        path: '/care-circle',
+        icon: HeartHandshake,
+        group: 'work',
+        description: 'Bookings, 50-user caregiver mapping, doctor continuity & fall audits',
+      },
+      {
         id: 'care-overview',
         name: 'Care overview',
         path: '/health',
@@ -608,6 +616,14 @@ export const WORKSPACES: Record<WorkspaceId, WorkspaceDefinition> = {
         description: 'Immutable, cryptographically hashed event stream of administrative actions',
       },
       {
+        id: 'backend-ops',
+        name: 'Backend ops & Tower',
+        path: '/backend-ops',
+        icon: Shield,
+        group: 'work',
+        description: 'Tower Control, Cluster RCA, Billing locks, MIS KPIs & Partner settlements',
+      },
+      {
         id: 'privacy',
         name: 'Privacy notices',
         path: '/privacy',
@@ -761,6 +777,42 @@ export const ROLE_WORKSPACES: Record<RoleCode, { primary: WorkspaceId[]; seconda
   NK: {
     primary: ['care'],
     secondary: [],
+  },
+  CLM: {
+    primary: ['emergency', 'care', 'seniors', 'partners', 'insights'],
+    secondary: ['governance', 'field-network', 'community'],
+  },
+  TC: {
+    primary: ['emergency', 'care', 'seniors', 'partners', 'governance'],
+    secondary: ['insights', 'messaging'],
+  },
+  CRD: {
+    primary: ['care', 'seniors', 'partners', 'emergency', 'messaging'],
+    secondary: ['community', 'field-network'],
+  },
+  CG: {
+    primary: ['care', 'seniors', 'emergency'],
+    secondary: ['field-network'],
+  },
+  DOC: {
+    primary: ['care', 'emergency', 'seniors'],
+    secondary: [],
+  },
+  BIL: {
+    primary: ['seniors', 'partners', 'insights'],
+    secondary: ['governance'],
+  },
+  QE: {
+    primary: ['governance', 'care', 'insights', 'emergency'],
+    secondary: ['seniors', 'community'],
+  },
+  MIS: {
+    primary: ['insights', 'partners', 'care', 'seniors'],
+    secondary: ['governance', 'emergency'],
+  },
+  ACC: {
+    primary: ['partners', 'insights', 'seniors'],
+    secondary: ['governance'],
   },
 };
 

@@ -12,6 +12,7 @@ export interface AuthUser {
   role: RoleCode;
   name?: string;
   assignedRegion?: string;
+  assignedCluster?: string;
   assignedChapter?: string;
   assignedCentres?: string[]; // backwards compatible with chapter/centre id
   assignedSeniors?: string[];
@@ -21,6 +22,7 @@ export interface AuthUser {
 export interface ResourceContext {
   id?: string;
   regionId?: string;
+  clusterId?: string;
   chapterId?: string;
   centreId?: string;
   authorId?: string;
@@ -29,6 +31,7 @@ export interface ResourceContext {
   memberId?: string;
   status?: string;
   resolvedAt?: string; // ISO date string when case was resolved
+  isPaymentLocked?: boolean; // True when subscription is in non-payment lock
 }
 
 /**
@@ -85,6 +88,13 @@ export function authorize(
     }
   }
 
+  // Non-payment lock enforcement: block new bookings/services when subscription is locked
+  if (resource?.isPaymentLocked && (action === 'create' || action === 'update')) {
+    if (user.role !== 'BIL' && user.role !== 'ACC' && user.role !== 'SA' && user.role !== 'NM') {
+      return false;
+    }
+  }
+
   // Scope evaluation
   switch (rule.scope) {
     case 'all':
@@ -93,6 +103,14 @@ export function authorize(
     case 'region': {
       if (!resource || !resource.regionId) return true; // generic view
       return user.assignedRegion === resource.regionId;
+    }
+
+    case 'cluster': {
+      const targetCluster = resource?.clusterId || resource?.regionId;
+      if (!targetCluster) return true;
+      if (user.assignedCluster && user.assignedCluster === targetCluster) return true;
+      if (user.assignedRegion && user.assignedRegion === targetCluster) return true;
+      return false;
     }
 
     case 'chapter': {

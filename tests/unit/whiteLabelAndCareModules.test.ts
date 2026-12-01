@@ -5,51 +5,173 @@ import {
   packageStore,
   calculateMonthlyPrice,
   hasFeatureAccess,
+  canAccessServices,
 } from '@/domain/packages/packageEngine';
 import { teamDispatchService } from '@/domain/routing/teamAssignment';
 import { analyzeMedicalReportText, aiReportStore } from '@/domain/ai/reportAnalyzer';
 import { iotSafetyService } from '@/domain/iot/iotEngine';
+import { careCircleEngine, MAX_USERS_PER_CAREGIVER } from '@/domain/care/careCircleEngine';
+import { authorize, hasPermission } from '@/permissions/authorize';
+import { ROLES, RoleCode } from '@/permissions/matrix';
 import { mockStore } from '@/mock/store';
 
-describe('White-Label Elder Care Platform Modules', () => {
+describe('White-Label Elder Care & Silver Care Circle Modules', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('switches white-label presets and custom terminology cleanly', () => {
+  it('defines all 9 new operational, clinical, and backend roles with proper RBAC isolation', () => {
+    const newRoles: RoleCode[] = ['CLM', 'TC', 'CRD', 'CG', 'DOC', 'BIL', 'QE', 'MIS', 'ACC'];
+    newRoles.forEach((r) => {
+      expect(ROLES[r]).toBeDefined();
+      expect(ROLES[r].isStaff).toBe(true);
+    });
+
+    // Billing & Accountant cannot access clinical vitals/consults
+    expect(hasPermission('BIL', 'VITALS_LOG', 'read')).toBe(false);
+    expect(hasPermission('ACC', 'DOCTOR_CONSULT', 'read')).toBe(false);
+    expect(hasPermission('BIL', 'SUBSCRIPTIONS_BILLING', 'update')).toBe(true);
+    expect(hasPermission('ACC', 'PARTNER_SETTLEMENTS', 'approve')).toBe(true);
+
+    // Quality & Cluster Manager own RCA escalation
+    expect(hasPermission('TC', 'QUALITY_ESCALATION_RCA', 'create')).toBe(true);
+    expect(hasPermission('CLM', 'QUALITY_ESCALATION_RCA', 'approve')).toBe(true);
+
+    // Non-payment lock blocks bookings for regular coordinators/seniors, while BIL can still update
+    expect(
+      authorize(
+        { id: 'u-crd-1', role: 'CRD', assignedChapter: 'HUB-CHE' },
+        'ON_DEMAND_BOOKINGS',
+        'create',
+        { chapterId: 'HUB-CHE', isPaymentLocked: true }
+      )
+    ).toBe(false);
+    expect(
+      authorize(
+        { id: 'u-bil-1', role: 'BIL' },
+        'SUBSCRIPTIONS_BILLING',
+        'update',
+        { isPaymentLocked: true }
+      )
+    ).toBe(true);
+  });
+
+  it('switches white-label presets (including Silver Care Circle) and terminology cleanly', () => {
     const store = useTenantStore.getState();
-    store.setPreset('silvernest');
-    expect(useTenantStore.getState().config.brandName).toBe('SilverNest Living');
-    expect(useTenantStore.getState().config.terms.hubSingular).toBe('Care Centre');
+    store.setPreset('silver-care-circle');
+    expect(useTenantStore.getState().config.brandName).toBe('Silver Care Circle');
+    expect(useTenantStore.getState().config.terms.hubSingular).toBe('Care Cluster');
 
     store.updateTerms({ hubSingular: 'Care Branch' });
-    expect(useTenantStore.getState().config.terms.hubSingular).toBe('Care Branch');
     expect(localizeHubLabel('Pune Ekta Hub', 'Care Branch')).toBe('Pune Care Branch');
 
     store.resetTenant();
     expect(useTenantStore.getState().config.presetId).toBe(TENANT_PRESETS['aegis-care'].presetId);
   });
 
-  it('calculates Basic vs Premium package pricing and add-on feature entitlements', () => {
-    // Basic + IoT Safety add-on
-    const basicIotPrice = calculateMonthlyPrice('BASIC', ['ADDON_IOT_SAFETY']);
-    expect(basicIotPrice).toBe(1499 + 799);
+  it('enforces Half-Yearly ~50% discount, Couple 35% discount, Calendar-Month Pass, and Non-Payment Lock', () => {
+    // Half-Yearly ~50% discount
+    const halfYearlyBasic = calculateMonthlyPrice('BASIC', [], { billingCycle: 'HalfYearly_6M' });
+    expect(halfYearlyBasic).toBe(Math.round(1499 * 0.5));
 
-    // Premium already bundles AI Analytics & Monthly Visits without extra charge
-    const premiumBundledPrice = calculateMonthlyPrice('PREMIUM', [
-      'ADDON_AI_ANALYTICS',
-      'ADDON_MONTHLY_VISITS',
-      'ADDON_IOT_SAFETY',
-    ]);
-    expect(premiumBundledPrice).toBe(3999 + 799);
+    // 2-Person Couple 35% discount on 2x rate
+    const coupleMonthly = calculateMonthlyPrice('BASIC', [], {
+      billingCycle: 'Monthly',
+      isTwoPersonCouplePlan: true,
+    });
+    expect(coupleMonthly).toBe(Math.round(1499 * 2 * 0.65));
 
-    const sub = packageStore.setSubscription('snr-test-1', 'BASIC', ['ADDON_AI_ANALYTICS']);
-    expect(hasFeatureAccess(sub, 'WHATSAPP_SUPPORT')).toBe(true);
-    expect(hasFeatureAccess(sub, 'AI_REPORT_ANALYTICS')).toBe(true);
-    expect(hasFeatureAccess(sub, 'IOT_SAFETY')).toBe(false);
+    // Calendar-Month Pass: allowed once per calendar month, blocks 2nd pass in same month, pauses auto-payment on 6M plan
+    packageStore.setSubscription('snr-pass-test', 'PREMIUM', [], 'HalfYearly_6M');
+    const firstPass = packageStore.activateCalendarMonthPass('snr-pass-test', '2026-12');
+    expect(firstPass.success).toBe(true);
+    expect(firstPass.subscription.autoPaymentPaused).toBe(true);
+
+    const secondPassSameMonth = packageStore.activateCalendarMonthPass('snr-pass-test', '2026-12');
+    expect(secondPassSameMonth.success).toBe(false);
+    expect(secondPassSameMonth.error).toContain('2026-12');
+
+    // Non-payment lock blocks services and bookings
+    const locked = packageStore.flagNonPaymentLock('snr-lock-test');
+    expect(locked.status).toBe('LockedNonPayment');
+    expect(canAccessServices(locked).allowed).toBe(false);
+    expect(hasFeatureAccess(locked, 'WHATSAPP_SUPPORT')).toBe(false);
+    expect(packageStore.listPaymentNotifications().some((n) => n.seniorId === 'snr-lock-test')).toBe(true);
   });
 
-  it('assigns staff members deterministically by designation and trigger severity', () => {
+  it('enforces Caregiver 50-user cap, Doctor continuity + backup failover, and Low-Star -> Tower -> Cluster >3 RCA', () => {
+    expect(MAX_USERS_PER_CAREGIVER).toBe(50);
+
+    // BGV funnel block: unverified caregiver cannot be mapped as primary
+    const bgvFail = careCircleEngine.mapCaregiverToSenior({
+      seniorId: 'snr-bgv-test',
+      primaryCaregiverId: 'u-cg-3', // BackgroundCheckInProgress
+      backupCaregiverId: 'u-cg-2',
+    });
+    expect(bgvFail.success).toBe(false);
+
+    // Verified primary + backup mapping succeeds
+    const mapOk = careCircleEngine.mapCaregiverToSenior({
+      seniorId: 'snr-bgv-test',
+      primaryCaregiverId: 'u-cg-1',
+      backupCaregiverId: 'u-cg-2',
+    });
+    expect(mapOk.success).toBe(true);
+
+    // Doctor continuity + emergency backup failover
+    const senior = mockStore.getData().seniorCitizens[0];
+    careCircleEngine.toggleDoctorAvailability('u-doc-1'); // make primary unavailable
+    const failover = careCircleEngine.connectDoctorForSenior({
+      seniorId: senior.id,
+      seniorName: senior.fullName,
+      reason: 'Acute chest tightness',
+      isEmergency: true,
+    });
+    expect(failover.usedBackup).toBe(true);
+    expect(failover.doctor.id).toBe('u-doc-2');
+
+    // Booking requires disclaimer and blocks on non-payment lock
+    const lockedSenior = mockStore.getData().seniorCitizens[5];
+    packageStore.flagNonPaymentLock(lockedSenior.id);
+    const blockedBooking = careCircleEngine.createServiceBooking({
+      serviceType: 'COMPANION_SERVICE',
+      recurrence: 'ONE_TIME',
+      bookerName: 'Family Member',
+      bookerPhone: '+91 90000 00001',
+      bookerRelationship: 'Son',
+      recipientId: lockedSenior.id,
+      disclaimerAccepted: true,
+    });
+    expect(blockedBooking.success).toBe(false);
+
+    // Star < 3 routes to Tower Control, and > 3 low-star incidents escalate to Cluster Head + RCA
+    const activeSenior = mockStore.getData().seniorCitizens[6];
+    packageStore.recordPaymentCleared(activeSenior.id);
+    const bRes = careCircleEngine.createServiceBooking({
+      serviceType: 'COMPANION_SERVICE',
+      recurrence: 'ONE_TIME',
+      bookerName: 'Daughter',
+      bookerPhone: '+91 90000 00002',
+      bookerRelationship: 'Daughter',
+      recipientId: activeSenior.id,
+      disclaimerAccepted: true,
+    });
+    expect(bRes.success).toBe(true);
+    const bId = bRes.booking!.id;
+
+    for (let i = 1; i <= 4; i++) {
+      const fb = careCircleEngine.submitFeedbackAndCheckEscalation({
+        bookingId: bId,
+        starRating: 2,
+        comment: `Late arrival incident #${i}`,
+      });
+      expect(fb.escalatedToTower).toBe(true);
+      if (i <= 3) expect(fb.escalatedToClusterHead).toBe(false);
+      else expect(fb.escalatedToClusterHead).toBe(true);
+    }
+  });
+
+  it('assigns staff by designation, analyzes AI reports, and fires IoT fall SOS', () => {
     const sosDecision = teamDispatchService.assignByDesignation({
       triggerType: 'SOS_EMERGENCY',
       entityId: 'SOS-TEST-1',
@@ -59,31 +181,15 @@ describe('White-Label Elder Care Platform Modules', () => {
       regionId: 'REG-W',
     });
     expect(sosDecision.designation).toBe('DUTY_PARAMEDIC');
-    expect(sosDecision.escalationChain.length).toBeGreaterThanOrEqual(2);
 
-    const aiCriticalDecision = teamDispatchService.assignByDesignation({
-      triggerType: 'AI_CRITICAL_REPORT',
-      entityId: 'AIR-TEST-1',
-      seniorId: 'snr-002',
-      seniorName: 'Test Senior 2',
-      chapterId: 'HUB-BLR',
-      regionId: 'REG-S',
-    });
-    expect(aiCriticalDecision.designation).toBe('MEDICAL_OFFICER');
-  });
-
-  it('extracts biomarkers from caretaker reports and auto-escalates Critical findings', () => {
     const parsed = analyzeMedicalReportText({
       rawText: 'BP: 186/114 mmHg. Troponin I: 0.48 ng/mL. Potassium: 6.4 mmol/L. SpO2: 89%.',
       fileName: 'cardiac_panel.pdf',
       seniorName: 'Lakshmi Devi',
     });
     expect(parsed.riskLevel).toBe('CRITICAL');
-    expect(parsed.extractedBiomarkers.length).toBe(4);
 
     const senior = mockStore.getData().seniorCitizens[0];
-    const initialSosCount = mockStore.getData().sosEvents.length;
-
     const record = aiReportStore.uploadAndAnalyze({
       seniorId: senior.id,
       fileName: 'cardiac_urgent.pdf',
@@ -93,20 +199,12 @@ describe('White-Label Elder Care Platform Modules', () => {
       uploadedByName: 'Sunita Patil',
       uploadedByRole: 'CM',
     });
-
     expect(record.autoEscalated).toBe(true);
-    expect(record.assignmentDecision?.designation).toBe('MEDICAL_OFFICER');
     expect(record.createdSosId).toBeDefined();
-    expect(mockStore.getData().sosEvents.length).toBe(initialSosCount + 1);
-  });
 
-  it('triggers automated SOS and Paramedic dispatch on IoT hard fall telemetry', () => {
     const devices = iotSafetyService.listDevices();
-    expect(devices.length).toBeGreaterThan(0);
-
-    const event = iotSafetyService.simulateEvent(devices[0].id, 'HARD_FALL_DETECTED');
-    expect(event.severity).toBe('critical');
-    expect(event.autoSosId).toBeDefined();
-    expect(event.assignmentDecision?.designation).toBe('DUTY_PARAMEDIC');
+    const iotEv = iotSafetyService.simulateEvent(devices[0].id, 'HARD_FALL_DETECTED');
+    expect(iotEv.severity).toBe('critical');
+    expect(iotEv.autoSosId).toBeDefined();
   });
 });

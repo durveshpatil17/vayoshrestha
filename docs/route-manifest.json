@@ -128,6 +128,8 @@
     { "path": "/packages", "permission": "packages:manage", "public": false },
     { "path": "/team-dispatch", "permission": "sos:dispatch", "public": false },
     { "path": "/ai-analytics", "permission": "ai:analytics", "public": false },
-    { "path": "/iot-safety", "permission": "iot:safety", "public": false }
+    { "path": "/iot-safety", "permission": "iot:safety", "public": false },
+    { "path": "/care-circle", "permission": "carecircle:bookings", "public": false },
+    { "path": "/backend-ops", "permission": "backend:ops", "public": false }
   ]
 }

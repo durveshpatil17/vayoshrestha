@@ -2608,6 +2608,87 @@
       ],
       "status": "Built",
       "notes": "Wearable fall pendant and smart sensor fleet telemetry with automated SOS and team dispatch."
+    },
+    {
+      "id": "WL-06",
+      "name": "Silver Care Circle Bookings, Disclaimers & GPS Check-In/Out",
+      "fr": "WL",
+      "routes": [
+        "/care-circle"
+      ],
+      "roles": [
+        "CRD",
+        "CG",
+        "TC",
+        "CLM"
+      ],
+      "status": "Built",
+      "notes": "Separate booker/recipient records, duplicate review, mandatory service disclaimers, GPS check-in & checklists."
+    },
+    {
+      "id": "WL-07",
+      "name": "Caregiver 50-User Mapping (Primary + Backup) & BGV Funnel",
+      "fr": "WL",
+      "routes": [
+        "/care-circle"
+      ],
+      "roles": [
+        "CRD",
+        "CLM",
+        "CG"
+      ],
+      "status": "Built",
+      "notes": "Dedicated primary + 1 backup caregiver per user, max 50 users/caregiver cap, background verification funnel."
+    },
+    {
+      "id": "WL-08",
+      "name": "General Medicine Doctor Continuity & Emergency Backup",
+      "fr": "WL",
+      "routes": [
+        "/care-circle"
+      ],
+      "roles": [
+        "DOC",
+        "CRD",
+        "CG",
+        "TC"
+      ],
+      "status": "Built",
+      "notes": "Same General Medicine doctor continuity with emergency backup failover and abnormality escalation."
+    },
+    {
+      "id": "WL-09",
+      "name": "Subscription Discounts, Calendar-Month Pass & Non-Payment Lock",
+      "fr": "WL",
+      "routes": [
+        "/packages"
+      ],
+      "roles": [
+        "BIL",
+        "ACC",
+        "CLM",
+        "CRD"
+      ],
+      "status": "Built",
+      "notes": "Half-yearly ~50% discount, 2-person couple 35% discount, once-per-calendar-month pass, and non-payment service lock."
+    },
+    {
+      "id": "WL-10",
+      "name": "Tower Control Low-Star Alerts, Cluster Head >3 RCA, MIS & Settlements",
+      "fr": "WL",
+      "routes": [
+        "/backend-ops"
+      ],
+      "roles": [
+        "TC",
+        "CLM",
+        "BIL",
+        "QE",
+        "MIS",
+        "ACC"
+      ],
+      "status": "Built",
+      "notes": "Low-star <3 alerts to Tower Control, >3 Cluster Head RCA escalation, MIS KPIs/variance, and % partner settlements."
     }
   ]
 }

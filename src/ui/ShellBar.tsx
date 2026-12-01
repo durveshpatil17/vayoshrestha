@@ -504,7 +504,10 @@ export const ShellBar: React.FC = () => {
                   Switch persona:
                 </div>
                 <div className="max-h-56 overflow-y-auto">
-                  {(['SA', 'NM', 'RA', 'PM', 'CM', 'VF', 'CT', 'CD', 'SP', 'SC', 'FM', 'SF'] as RoleCode[]).map((r) => (
+                  {([
+                    'SA', 'NM', 'RA', 'PM', 'CM', 'VF', 'CT', 'CD', 'SP', 'SC', 'FM', 'SF',
+                    'CLM', 'TC', 'CRD', 'CG', 'DOC', 'BIL', 'QE', 'MIS', 'ACC',
+                  ] as RoleCode[]).map((r) => (
                     <button
                       key={r}
                       type="button"

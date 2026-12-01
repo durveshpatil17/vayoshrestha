@@ -2689,6 +2689,21 @@
       ],
       "status": "Built",
       "notes": "Low-star <3 alerts to Tower Control, >3 Cluster Head RCA escalation, MIS KPIs/variance, and % partner settlements."
+    },
+    {
+      "id": "WL-11",
+      "name": "Mobile-First Caregiver Home-Visit Interface",
+      "fr": "WL",
+      "routes": [
+        "/caregiver"
+      ],
+      "roles": [
+        "CG",
+        "CRD",
+        "CLM"
+      ],
+      "status": "Built",
+      "notes": "Dedicated caregiver mobile view with GPS check-in (15m), pill/sugar/BP checklists, WhatsApp bridge, and 50-user caseload."
     }
   ]
 }

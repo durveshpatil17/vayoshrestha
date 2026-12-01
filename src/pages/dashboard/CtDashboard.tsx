@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { KpiTile } from '@/components/ui/KpiTile';
 import { StatusIndicator } from '@/components/ui/StatusIndicator';
 import { MessageStrip } from '@/components/ui/MessageStrip';
+import { WhatsAppQuickLaunchBanner } from '@/components/common/WhatsAppQuickLaunchBanner';
 import { maskPhoneNumber } from '@/domain/masking';
 import {
   AlertOctagon,
@@ -43,6 +44,7 @@ export const CtDashboard: React.FC = () => {
       />
 
       {/* 2. Page Header */}
+      <WhatsAppQuickLaunchBanner />
       <PageHeader
         title="Care Team and Emergency Responder Caseload"
         description="Assigned high-urgency SOS cases, critical-band vital escalation, and compassionate elder triage."

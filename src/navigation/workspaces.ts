@@ -178,6 +178,14 @@ export const WORKSPACES: Record<WorkspaceId, WorkspaceDefinition> = {
         description: 'Bookings, 50-user caregiver mapping, doctor continuity & fall audits',
       },
       {
+        id: 'caregiver-app',
+        name: 'Caregiver visit app',
+        path: '/caregiver',
+        icon: Users,
+        group: 'work',
+        description: 'Mobile-first caregiver home-visit GPS check-in, checklists & WhatsApp bridge',
+      },
+      {
         id: 'care-overview',
         name: 'Care overview',
         path: '/health',

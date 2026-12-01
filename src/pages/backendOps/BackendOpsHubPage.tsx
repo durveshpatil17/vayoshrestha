@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { WhatsAppQuickLaunchBanner } from '@/components/common/WhatsAppQuickLaunchBanner';
 import { Container, MetricTile, MessageStrip, StatusIndicator } from '@/ui';
 import { Button } from '@/components/ui/Button';
 import { careCircleEngine } from '@/domain/care/careCircleEngine';
@@ -67,6 +68,8 @@ export const BackendOpsHubPage: React.FC = () => {
           {notice}
         </MessageStrip>
       )}
+
+      <WhatsAppQuickLaunchBanner />
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

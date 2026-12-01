@@ -151,6 +151,7 @@
 | `/iot-safety` | **2** | Workspace Side Navigation | `Home (/)` |
 | `/care-circle` | **2** | Workspace Side Navigation | `Home (/)` |
 | `/backend-ops` | **2** | Workspace Side Navigation | `Home (/)` |
+| `/caregiver` | **1** | Home Screen Quick Launch / Caregiver Portal | `Home (/)` |
 
 ---
 

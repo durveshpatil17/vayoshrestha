@@ -19,6 +19,7 @@ import {
   LayoutGrid,
   Plus,
   ExternalLink,
+  MessageSquare,
 } from 'lucide-react';
 import { CommandPalette } from '@/components/ui/CommandPalette';
 import {
@@ -409,6 +410,21 @@ export const ShellBar: React.FC = () => {
               </div>
             )}
           </div>
+          {/* Patient WhatsApp Simulator Quick Access */}
+          <button
+            type="button"
+            onClick={() => navigate('/simulator')}
+            className={`h-8 px-2.5 lg:px-3 rounded-control text-xs flex items-center gap-1.5 transition-colors border ${
+              location.pathname === '/simulator'
+                ? 'bg-accent text-white border-accent font-semibold'
+                : 'bg-accent-tint text-accent border-accent/30 font-semibold hover:bg-accent hover:text-white'
+            }`}
+            title="Open Patient WhatsApp Simulator to preview elder interaction"
+          >
+            <MessageSquare className="w-3.5 h-3.5 stroke-[1.5]" />
+            <span className="hidden md:inline">WhatsApp simulator</span>
+          </button>
+
           {/* SOS Status Chip */}
           <button
             type="button"
@@ -515,6 +531,7 @@ export const ShellBar: React.FC = () => {
                         switchPersona(r);
                         setUserMenuOpen(false);
                         if (r === 'SF') navigate('/field');
+                        else if (r === 'CG') navigate('/caregiver');
                         else if (r === 'SC') navigate('/me');
                         else if (r === 'FM') navigate('/family');
                         else navigate('/');

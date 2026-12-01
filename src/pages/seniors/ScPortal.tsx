@@ -3,6 +3,7 @@ import { Calendar, MessageSquare, Heart, User, HelpCircle, PhoneCall, Type } fro
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { useTenantStore } from '@/store/tenantStore';
+import { WhatsAppQuickLaunchBanner } from '@/components/common/WhatsAppQuickLaunchBanner';
 
 export const ScPortal: React.FC = () => {
   const [largeText, setLargeText] = useState(false);
@@ -28,6 +29,8 @@ export const ScPortal: React.FC = () => {
           {largeText ? 'Normal text' : 'Larger text'}
         </Button>
       </div>
+
+      <WhatsAppQuickLaunchBanner />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {[

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Info, X, Sparkles } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Info, X, Sparkles, MessageSquare } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useTenantStore } from '@/store/tenantStore';
 
 export const Ribbon: React.FC = () => {
+  const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const toggleDemoDirector = useAuthStore((s) => s.toggleDemoDirector);
   const tenantConfig = useTenantStore((s) => s.config);
@@ -34,6 +36,16 @@ export const Ribbon: React.FC = () => {
         </span>
       </div>
       <div className="flex items-center gap-4">
+        <button
+          type="button"
+          onClick={() => navigate('/simulator')}
+          aria-label="Open patient WhatsApp simulator"
+          className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface border border-positive/40 text-positive hover:bg-positive-tint text-xs font-semibold transition-colors"
+          title="Preview how a patient interacts on WhatsApp"
+        >
+          <MessageSquare className="w-3.5 h-3.5 stroke-[1.5]" />
+          <span>Patient WhatsApp view</span>
+        </button>
         <button
           type="button"
           onClick={toggleDemoDirector}

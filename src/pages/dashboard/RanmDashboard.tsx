@@ -13,6 +13,7 @@ import {
   LaunchpadFavourites,
   LaunchpadRecents,
 } from '@/components/dashboard/LaunchpadWidgets';
+import { WhatsAppQuickLaunchBanner } from '@/components/common/WhatsAppQuickLaunchBanner';
 import {
   AlertOctagon,
   Users,
@@ -137,6 +138,9 @@ export const RanmDashboard: React.FC = () => {
           </div>
         }
       />
+
+      {/* 2.5 Patient WhatsApp Interface Quick Launch */}
+      <WhatsAppQuickLaunchBanner />
 
       {/* 3. 90-Day Pilot Timeline */}
       <Card padding="md">

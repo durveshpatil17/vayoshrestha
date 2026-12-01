@@ -95,6 +95,31 @@ export const LoginPage: React.FC = () => {
             <p className="text-xs text-text-muted mt-1">
               {tenantConfig.tagline} · {tenantConfig.organizationName}
             </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  switchPersona('RA');
+                  navigate('/simulator');
+                }}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-control bg-accent text-white text-xs font-semibold hover:bg-accent-hover transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 stroke-[1.5]" />
+                <span>Patient WhatsApp Simulator</span>
+                <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  switchPersona('CG');
+                  navigate('/caregiver');
+                }}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-control bg-surface border border-border text-text text-xs font-semibold hover:bg-surface-hover transition-colors"
+              >
+                <span>Caregiver Home-Visit App</span>
+                <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
+              </button>
+            </div>
           </div>
 
           {/* Authentication Box */}
@@ -279,6 +304,8 @@ export const LoginPage: React.FC = () => {
                       navigate('/family');
                     } else if (p.role === 'SF') {
                       navigate('/field');
+                    } else if (p.role === 'CG') {
+                      navigate('/caregiver');
                     } else {
                       navigate(returnTo);
                     }

@@ -130,6 +130,7 @@
     { "path": "/ai-analytics", "permission": "ai:analytics", "public": false },
     { "path": "/iot-safety", "permission": "iot:safety", "public": false },
     { "path": "/care-circle", "permission": "carecircle:bookings", "public": false },
-    { "path": "/backend-ops", "permission": "backend:ops", "public": false }
+    { "path": "/backend-ops", "permission": "backend:ops", "public": false },
+    { "path": "/caregiver", "permission": "caregiver:visit", "public": false }
   ]
 }

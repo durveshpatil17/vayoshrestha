@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { KpiTile } from '@/components/ui/KpiTile';
 import { StatusIndicator } from '@/components/ui/StatusIndicator';
+import { WhatsAppQuickLaunchBanner } from '@/components/common/WhatsAppQuickLaunchBanner';
 import {
   AlertOctagon,
   Users,
@@ -91,6 +92,8 @@ export const CmDashboard: React.FC = () => {
           </div>
         }
       />
+
+      <WhatsAppQuickLaunchBanner />
 
       {/* 3. 4 Headline Chapter Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

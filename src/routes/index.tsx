@@ -34,6 +34,7 @@ import { AiAnalyticsPage } from '@/pages/ai/AiAnalyticsPage';
 import { IotSafetyPage } from '@/pages/iot/IotSafetyPage';
 import { CareCircleHubPage } from '@/pages/careCircle/CareCircleHubPage';
 import { BackendOpsHubPage } from '@/pages/backendOps/BackendOpsHubPage';
+import { CaregiverHomeVisitPage } from '@/pages/caregiver/CaregiverHomeVisitPage';
 
 // Tabbed Hub Pages (Loop R3)
 import { SosCasesHubPage } from '@/pages/sos/SosCasesHubPage';
@@ -811,6 +812,16 @@ export const router = createBrowserRouter([
         element: <Navigate to={r.destination} replace />,
       })),
     ],
+  },
+
+  // Caregiver Mobile-First Home Visit Interface (/caregiver)
+  {
+    path: '/caregiver',
+    element: (
+      <ProtectedRoute>
+        <CaregiverHomeVisitPage />
+      </ProtectedRoute>
+    ),
   },
 
   // Field View Terminal for Senior Field Associates (/field/*)

@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { KpiTile } from '@/components/ui/KpiTile';
 import { StatusIndicator } from '@/components/ui/StatusIndicator';
 import { MessageStrip } from '@/components/ui/MessageStrip';
+import { WhatsAppQuickLaunchBanner } from '@/components/common/WhatsAppQuickLaunchBanner';
 import { maskPhoneNumber } from '@/domain/masking';
 import {
   UserPlus,
@@ -40,6 +41,7 @@ export const VfDashboard: React.FC = () => {
       />
 
       {/* 2. Page Header */}
+      <WhatsAppQuickLaunchBanner />
       <PageHeader
         title="Field Volunteer Workdesk"
         description="Assisted senior onboarding, masked community check-in calls, and daily wellness support."

@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Link } from 'react-router-dom';
 import { FieldTelemetryCard } from '@/components/telemetry/FieldTelemetryCard';
+import { WhatsAppQuickLaunchBanner } from '@/components/common/WhatsAppQuickLaunchBanner';
 import { mockStore } from '@/mock/store';
 
 export const PmDashboard: React.FC = () => {
@@ -32,6 +33,8 @@ export const PmDashboard: React.FC = () => {
           </div>
         }
       />
+
+      <WhatsAppQuickLaunchBanner />
 
       {/* Exactly 4 Headline Numeric Tiles */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

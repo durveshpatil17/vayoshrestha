@@ -43,8 +43,9 @@ export const DashboardRouter: React.FC = () => {
       return <FmPortal />;
     case 'SF':
       return <Navigate to="/field" replace />;
-    case 'CRD':
     case 'CG':
+      return <Navigate to="/caregiver" replace />;
+    case 'CRD':
     case 'DOC':
       return <CareCircleHubPage />;
     case 'TC':

@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { KpiTile } from '@/components/ui/KpiTile';
 import { StatusIndicator } from '@/components/ui/StatusIndicator';
 import { MessageStrip } from '@/components/ui/MessageStrip';
+import { WhatsAppQuickLaunchBanner } from '@/components/common/WhatsAppQuickLaunchBanner';
 import {
   RotateCcw,
   ArrowRight,
@@ -83,6 +84,7 @@ export const SaDashboard: React.FC = () => {
       />
 
       {/* 4. Exactly 4 Headline Numeric Tiles */}
+      <WhatsAppQuickLaunchBanner />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiTile
           title="In-browser queue latency"
